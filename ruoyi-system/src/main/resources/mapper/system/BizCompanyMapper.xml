@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.BizCompanyMapper">
+
+    <resultMap type="BizCompany" id="BizCompanyResult">
+        <result property="id"              column="id"              />
+        <result property="name"            column="name"            />
+        <result property="qrDomain"        column="qr_domain"       />
+        <result property="websitePath"     column="website_path"    />
+        <result property="reportPath"      column="report_path"     />
+        <result property="defaultTemplate" column="default_template"/>
+        <result property="contactPerson"   column="contact_person"  />
+        <result property="contactPhone"    column="contact_phone"   />
+        <result property="createBy"        column="create_by"       />
+        <result property="createTime"      column="create_time"     />
+        <result property="updateBy"        column="update_by"       />
+        <result property="updateTime"      column="update_time"     />
+        <result property="remark"          column="remark"          />
+    </resultMap>
+
+    <sql id="selectCompanyVo">
+        select id, name, qr_domain, website_path, report_path, default_template,
+               contact_person, contact_phone, create_by, create_time, update_by, update_time, remark
+        from biz_company
+    </sql>
+
+    <select id="selectCompanyList" parameterType="BizCompany" resultMap="BizCompanyResult">
+        <include refid="selectCompanyVo"/>
+        <where>
+            <if test="name != null and name != ''">
+                AND name like concat('%', #{name}, '%')
+            </if>
+            <if test="qrDomain != null and qrDomain != ''">
+                AND (qr_domain like concat('%', #{qrDomain}, '%')
+                     OR website_path like concat('%', #{qrDomain}, '%'))
+            </if>
+        </where>
+        order by id desc
+    </select>
+
+    <select id="selectCompanyById" parameterType="Long" resultMap="BizCompanyResult">
+        <include refid="selectCompanyVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectCompanyAll" resultMap="BizCompanyResult">
+        <include refid="selectCompanyVo"/>
+        order by name asc
+    </select>
+
+    <insert id="insertCompany" parameterType="BizCompany" useGeneratedKeys="true" keyProperty="id">
+        insert into biz_company
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null">name,</if>
+            <if test="qrDomain != null">qr_domain,</if>
+            <if test="websitePath != null">website_path,</if>
+            <if test="reportPath != null">report_path,</if>
+            <if test="defaultTemplate != null">default_template,</if>
+            <if test="contactPerson != null">contact_person,</if>
+            <if test="contactPhone != null">contact_phone,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="name != null">#{name},</if>
+            <if test="qrDomain != null">#{qrDomain},</if>
+            <if test="websitePath != null">#{websitePath},</if>
+            <if test="reportPath != null">#{reportPath},</if>
+            <if test="defaultTemplate != null">#{defaultTemplate},</if>
+            <if test="contactPerson != null">#{contactPerson},</if>
+            <if test="contactPhone != null">#{contactPhone},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateCompany" parameterType="BizCompany">
+        update biz_company
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="qrDomain != null">qr_domain = #{qrDomain},</if>
+            <if test="websitePath != null">website_path = #{websitePath},</if>
+            <if test="reportPath != null">report_path = #{reportPath},</if>
+            <if test="defaultTemplate != null">default_template = #{defaultTemplate},</if>
+            <if test="contactPerson != null">contact_person = #{contactPerson},</if>
+            <if test="contactPhone != null">contact_phone = #{contactPhone},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteCompanyById" parameterType="Long">
+        delete from biz_company where id = #{id}
+    </delete>
+
+    <delete id="deleteCompanyByIds" parameterType="Long">
+        delete from biz_company where id in
+        <foreach collection="array" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

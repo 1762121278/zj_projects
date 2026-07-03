@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.BizReportMapper">
+
+    <resultMap type="BizReport" id="BizReportResult">
+        <result property="id"             column="id"             />
+        <result property="reportNo"       column="report_no"      />
+        <result property="title"          column="title"          />
+        <result property="companyId"      column="company_id"     />
+        <result property="companyName"    column="company_name"   />
+        <result property="templateId"     column="template_id"    />
+        <result property="templateName"   column="template_name"  />
+        <result property="pdfFile"        column="pdf_file"       />
+        <result property="qrDomain"       column="qr_domain"      />
+        <result property="qrUrl"          column="qr_url"         />
+        <result property="qrCodePath"     column="qr_code_path"   />
+        <result property="sampleName"     column="sample_name"    />
+        <result property="sampleNo"       column="sample_no"      />
+        <result property="inspectStatus"  column="inspect_status" />
+        <result property="reportContent"  column="report_content" />
+        <result property="createBy"       column="create_by"      />
+        <result property="createTime"     column="create_time"    />
+        <result property="updateBy"       column="update_by"      />
+        <result property="updateTime"     column="update_time"    />
+        <result property="remark"         column="remark"         />
+    </resultMap>
+
+    <sql id="selectReportVo">
+        select id, report_no, title, company_id, company_name, template_id, template_name,
+               pdf_file, qr_domain, qr_url, qr_code_path, sample_name, sample_no, inspect_status, report_content,
+               create_by, create_time, update_by, update_time, remark
+        from biz_report
+    </sql>
+
+    <select id="selectReportList" parameterType="BizReport" resultMap="BizReportResult">
+        <include refid="selectReportVo"/>
+        <where>
+            <if test="reportNo != null and reportNo != ''">
+                AND report_no like concat('%', #{reportNo}, '%')
+            </if>
+            <if test="title != null and title != ''">
+                AND title like concat('%', #{title}, '%')
+            </if>
+            <if test="companyId != null">
+                AND company_id = #{companyId}
+            </if>
+        </where>
+        order by update_time desc
+    </select>
+
+    <select id="selectReportById" parameterType="Long" resultMap="BizReportResult">
+        <include refid="selectReportVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectReportByReportNo" parameterType="String" resultMap="BizReportResult">
+        <include refid="selectReportVo"/>
+        where report_no = #{reportNo}
+        limit 1
+    </select>
+
+    <select id="countReportToday" resultType="Long">
+        select count(*) from biz_report
+        where date(create_time) = curdate()
+    </select>
+
+    <select id="countReportWithPdf" resultType="Long">
+        select count(*) from biz_report
+        where pdf_file is not null and pdf_file != ''
+    </select>
+
+    <select id="countReportTotal" resultType="Long">
+        select count(*) from biz_report
+    </select>
+
+    <select id="selectReportsSinceDate" parameterType="Date" resultMap="BizReportResult">
+        <include refid="selectReportVo"/>
+        where create_time >= #{startDate}
+        order by create_time asc
+    </select>
+
+    <select id="selectCompanyDistribution" resultType="java.util.HashMap">
+        select company_name as name, count(*) as value
+        from biz_report
+        where company_name is not null and company_name != ''
+        group by company_name
+        order by value desc
+        limit 6
+    </select>
+
+    <select id="selectTemplateUsage" resultType="java.util.HashMap">
+        select template_name as name, count(*) as value
+        from biz_report
+        where template_name is not null and template_name != ''
+        group by template_name
+        order by value desc
+        limit 6
+    </select>
+
+    <select id="selectRecentReports" parameterType="int" resultMap="BizReportResult">
+        <include refid="selectReportVo"/>
+        order by update_time desc
+        limit #{limit}
+    </select>
+
+    <insert id="insertReport" parameterType="BizReport" useGeneratedKeys="true" keyProperty="id">
+        insert into biz_report
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="reportNo != null">report_no,</if>
+            <if test="title != null">title,</if>
+            <if test="companyId != null">company_id,</if>
+            <if test="companyName != null">company_name,</if>
+            <if test="templateId != null">template_id,</if>
+            <if test="templateName != null">template_name,</if>
+            <if test="pdfFile != null">pdf_file,</if>
+            <if test="qrDomain != null">qr_domain,</if>
+            <if test="qrUrl != null">qr_url,</if>
+            <if test="qrCodePath != null">qr_code_path,</if>
+            <if test="sampleName != null">sample_name,</if>
+            <if test="sampleNo != null">sample_no,</if>
+            <if test="inspectStatus != null">inspect_status,</if>
+            <if test="reportContent != null">report_content,</if>
+            <if test="createBy != null">create_by,</if>
+            create_time,update_time,
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="reportNo != null">#{reportNo},</if>
+            <if test="title != null">#{title},</if>
+            <if test="companyId != null">#{companyId},</if>
+            <if test="companyName != null">#{companyName},</if>
+            <if test="templateId != null">#{templateId},</if>
+            <if test="templateName != null">#{templateName},</if>
+            <if test="pdfFile != null">#{pdfFile},</if>
+            <if test="qrDomain != null">#{qrDomain},</if>
+            <if test="qrUrl != null">#{qrUrl},</if>
+            <if test="qrCodePath != null">#{qrCodePath},</if>
+            <if test="sampleName != null">#{sampleName},</if>
+            <if test="sampleNo != null">#{sampleNo},</if>
+            <if test="inspectStatus != null">#{inspectStatus},</if>
+            <if test="reportContent != null">#{reportContent},</if>
+            <if test="createBy != null">#{createBy},</if>
+            #{createTime},#{updateTime},
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateReport" parameterType="BizReport">
+        update biz_report
+        <set>
+            <if test="reportNo != null">report_no = #{reportNo},</if>
+            <if test="title != null">title = #{title},</if>
+            <if test="companyId != null">company_id = #{companyId},</if>
+            <if test="companyName != null">company_name = #{companyName},</if>
+            <if test="templateId != null">template_id = #{templateId},</if>
+            <if test="templateName != null">template_name = #{templateName},</if>
+            <if test="pdfFile != null">pdf_file = #{pdfFile},</if>
+            <if test="qrDomain != null">qr_domain = #{qrDomain},</if>
+            <if test="qrUrl != null">qr_url = #{qrUrl},</if>
+            <if test="qrCodePath != null">qr_code_path = #{qrCodePath},</if>
+            <if test="sampleName != null">sample_name = #{sampleName},</if>
+            <if test="sampleNo != null">sample_no = #{sampleNo},</if>
+            <if test="inspectStatus != null">inspect_status = #{inspectStatus},</if>
+            <if test="reportContent != null">report_content = #{reportContent},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = #{updateTime},
+            <if test="remark != null">remark = #{remark},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteReportById" parameterType="Long">
+        delete from biz_report where id = #{id}
+    </delete>
+
+    <delete id="deleteReportByIds" parameterType="Long">
+        delete from biz_report where id in
+        <foreach collection="array" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

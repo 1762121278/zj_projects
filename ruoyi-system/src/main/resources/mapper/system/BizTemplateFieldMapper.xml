@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.BizTemplateFieldMapper">
+
+    <resultMap type="BizTemplateField" id="BizTemplateFieldResult">
+        <result property="id"           column="id"           />
+        <result property="templateId"   column="template_id"  />
+        <result property="sortOrder"    column="sort_order"   />
+        <result property="label"        column="label"        />
+        <result property="fieldKey"     column="field_key"    />
+        <result property="fieldType"    column="field_type"   />
+        <result property="required"     column="required"     />
+        <result property="placeholder"  column="placeholder"  />
+        <result property="defaultValue" column="default_value"/>
+        <result property="options"      column="options"      />
+        <result property="createBy"     column="create_by"    />
+        <result property="createTime"   column="create_time"  />
+        <result property="updateBy"     column="update_by"    />
+        <result property="updateTime"   column="update_time"  />
+        <result property="remark"       column="remark"       />
+    </resultMap>
+
+    <sql id="selectFieldVo">
+        select id, template_id, sort_order, label, field_key, field_type, required,
+               placeholder, default_value, options,
+               create_by, create_time, update_by, update_time, remark
+        from biz_template_field
+    </sql>
+
+    <select id="selectFieldListByTemplateId" parameterType="Long" resultMap="BizTemplateFieldResult">
+        <include refid="selectFieldVo"/>
+        where template_id = #{templateId}
+        order by sort_order asc
+    </select>
+
+    <select id="selectFieldById" parameterType="Long" resultMap="BizTemplateFieldResult">
+        <include refid="selectFieldVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertField" parameterType="BizTemplateField" useGeneratedKeys="true" keyProperty="id">
+        insert into biz_template_field
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="templateId != null">template_id,</if>
+            <if test="sortOrder != null">sort_order,</if>
+            <if test="label != null">label,</if>
+            <if test="fieldKey != null">field_key,</if>
+            <if test="fieldType != null">field_type,</if>
+            <if test="required != null">required,</if>
+            <if test="placeholder != null">placeholder,</if>
+            <if test="defaultValue != null">default_value,</if>
+            <if test="options != null">options,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="templateId != null">#{templateId},</if>
+            <if test="sortOrder != null">#{sortOrder},</if>
+            <if test="label != null">#{label},</if>
+            <if test="fieldKey != null">#{fieldKey},</if>
+            <if test="fieldType != null">#{fieldType},</if>
+            <if test="required != null">#{required},</if>
+            <if test="placeholder != null">#{placeholder},</if>
+            <if test="defaultValue != null">#{defaultValue},</if>
+            <if test="options != null">#{options},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateField" parameterType="BizTemplateField">
+        update biz_template_field
+        <set>
+            <if test="templateId != null">template_id = #{templateId},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="label != null">label = #{label},</if>
+            <if test="fieldKey != null">field_key = #{fieldKey},</if>
+            <if test="fieldType != null">field_type = #{fieldType},</if>
+            <if test="required != null">required = #{required},</if>
+            <if test="placeholder != null">placeholder = #{placeholder},</if>
+            <if test="defaultValue != null">default_value = #{defaultValue},</if>
+            <if test="options != null">options = #{options},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteFieldById" parameterType="Long">
+        delete from biz_template_field where id = #{id}
+    </delete>
+
+    <delete id="deleteFieldByTemplateId" parameterType="Long">
+        delete from biz_template_field where template_id = #{templateId}
+    </delete>
+</mapper>
