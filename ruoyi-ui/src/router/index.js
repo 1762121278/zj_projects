@@ -82,6 +82,16 @@ export const constantRoutes = [
     hidden: true
   },
   {
+    path: '/report/custom/zd',
+    component: () => import('@/views/report/public/zhongding'),
+    hidden: true
+  },
+  {
+    path: '/report/custom/zd/*',
+    component: () => import('@/views/report/public/zhongding'),
+    hidden: true
+  },
+  {
     path: '/report',
     component: () => import('@/views/report/public/index'),
     hidden: true

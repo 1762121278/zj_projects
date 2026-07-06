@@ -38,9 +38,9 @@
           </div>
         </div>
 
-        <!-- PDF 下载按钮 -->
+        <!-- PDF 查看按钮 -->
         <div v-if="report.pdfFile" class="action-area">
-          <button class="btn-primary" @click="downloadPdf">
+          <button class="btn-primary" @click="viewPdf">
             <i class="el-icon-document"></i> 报告查看
           </button>
         </div>
@@ -150,16 +150,12 @@ export default {
         console.error('加载模板字段失败', e)
       }
     },
-    downloadPdf() {
+    viewPdf() {
       const reportId = this.$route.query.reportId
       if (!reportId) return
       const url = process.env.VUE_APP_BASE_API + '/report/reportList/public/downloadPdf?reportId=' + encodeURIComponent(reportId)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = (this.report.title || 'report') + '.pdf'
-      document.body.appendChild(link)
-      link.click()
-      document.body.removeChild(link)
+      const absoluteUrl = new URL(url, window.location.href).href
+      window.open('/pdf-viewer.html?url=' + encodeURIComponent(absoluteUrl), '_blank')
     },
     getImgUrl(val) {
       if (!val) return ''

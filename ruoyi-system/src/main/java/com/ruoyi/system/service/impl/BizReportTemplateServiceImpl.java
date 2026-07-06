@@ -1,9 +1,11 @@
 package com.ruoyi.system.service.impl;
 
+import java.util.Date;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.system.domain.BizReportTemplate;
 import com.ruoyi.system.domain.BizTemplateField;
 import com.ruoyi.system.mapper.BizReportTemplateMapper;
@@ -75,6 +77,8 @@ public class BizReportTemplateServiceImpl implements IBizReportTemplateService
     @Transactional
     public int insertTemplate(BizReportTemplate template)
     {
+        template.setCreateBy(SecurityUtils.getUsername());
+        template.setCreateTime(new Date());
         int rows = templateMapper.insertTemplate(template);
         if (template.getFields() != null && !template.getFields().isEmpty())
         {
@@ -97,6 +101,8 @@ public class BizReportTemplateServiceImpl implements IBizReportTemplateService
     @Transactional
     public int updateTemplate(BizReportTemplate template)
     {
+        template.setUpdateBy(SecurityUtils.getUsername());
+        template.setUpdateTime(new Date());
         int rows = templateMapper.updateTemplate(template);
         // 先删后增
         fieldMapper.deleteFieldByTemplateId(template.getId());

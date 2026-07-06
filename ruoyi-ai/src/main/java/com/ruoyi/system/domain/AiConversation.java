@@ -10,17 +10,23 @@ import com.ruoyi.common.core.domain.BaseEntity;
  *
  * @author ruoyi
  */
-public class AiConversation extends BaseEntity
-{
+public class AiConversation extends BaseEntity {
+
     private static final long serialVersionUID = 1L;
 
-    /** 会话主键 ID */
+    /**
+     * 会话主键 ID
+     */
     private Long id;
 
-    /** 会话标题（首条消息自动截取前15字，也可手动重命名） */
+    /**
+     * 会话标题（首条消息自动截取前15字，也可手动重命名）
+     */
     private String title;
 
-    /** 创建该会话的用户 ID，关联 sys_user 表 */
+    /**
+     * 创建该会话的用户 ID，关联 sys_user 表
+     */
     private Long userId;
 
     /**
@@ -36,53 +42,43 @@ public class AiConversation extends BaseEntity
      */
     private Integer status;
 
-    public Long getId()
-    {
+    public Long getId() {
         return id;
     }
 
-    public void setId(Long id)
-    {
+    public void setId(Long id) {
         this.id = id;
     }
 
-    public String getTitle()
-    {
+    public String getTitle() {
         return title;
     }
 
-    public void setTitle(String title)
-    {
+    public void setTitle(String title) {
         this.title = title;
     }
 
-    public Long getUserId()
-    {
+    public Long getUserId() {
         return userId;
     }
 
-    public void setUserId(Long userId)
-    {
+    public void setUserId(Long userId) {
         this.userId = userId;
     }
 
-    public String getModel()
-    {
+    public String getModel() {
         return model;
     }
 
-    public void setModel(String model)
-    {
+    public void setModel(String model) {
         this.model = model;
     }
 
-    public Integer getStatus()
-    {
+    public Integer getStatus() {
         return status;
     }
 
-    public void setStatus(Integer status)
-    {
+    public void setStatus(Integer status) {
         this.status = status;
     }
 }

@@ -84,6 +84,19 @@
     <div class="page-footer">
       {{ report && report.companyName ? report.companyName : '检测报告查询平台' }}
     </div>
+
+    <!-- PDF 预览（移动端） -->
+    <div v-if="pdfVisible" class="pdf-overlay" @click.self="closePdf">
+      <div class="pdf-container">
+        <div class="pdf-header">
+          <span class="pdf-title">{{ report.title || '报告预览' }}</span>
+          <button class="pdf-close" @click="closePdf">
+            <i class="el-icon-close"></i>
+          </button>
+        </div>
+        <iframe v-if="pdfSrc" :src="pdfSrc" class="pdf-frame"></iframe>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -97,7 +110,9 @@ export default {
       loading: true,
       error: '',
       report: null,
-      templateFields: []
+      templateFields: [],
+      pdfVisible: false,
+      pdfSrc: ''
     }
   },
   computed: {
@@ -190,6 +205,10 @@ export default {
           if (this.report.templateId) {
             await this.loadTemplateFields(this.report.templateId)
           }
+          // 移动端自动打开 PDF 预览
+          if (this.isMobile() && this.report.pdfFile) {
+            this.previewPdf()
+          }
         } else {
           this.error = (res.data && res.data.msg) || '报告不存在'
         }
@@ -224,11 +243,45 @@ export default {
       link.click()
       document.body.removeChild(link)
     },
-    previewPdf() {
+    async previewPdf() {
       const reportId = this.$route.query.reportId
       if (!reportId) return
       const url = process.env.VUE_APP_BASE_API + '/report/reportList/public/downloadPdf?reportId=' + encodeURIComponent(reportId)
-      window.open(url, '_blank')
+      try {
+        const res = await axios.get(url, { responseType: 'blob' })
+        const pdfUrl = URL.createObjectURL(res.data)
+        if (this.isMobile()) {
+          this.pdfSrc = pdfUrl
+          this.pdfVisible = true
+        } else {
+          const newWindow = window.open('', '_blank')
+          if (newWindow) {
+            newWindow.document.write(`
+              <html>
+                <head><title>${this.report.title || '报告预览'}</title>
+                <style>body{margin:0;padding:0;overflow:hidden;}</style>
+                </head>
+                <body>
+                  <iframe src="${pdfUrl}" style="width:100vw;height:100vh;border:none;"></iframe>
+                </body>
+              </html>
+            `)
+            newWindow.document.close()
+          }
+        }
+      } catch (e) {
+        this.$message.error('PDF 加载失败')
+      }
+    },
+    closePdf() {
+      this.pdfVisible = false
+      if (this.pdfSrc) {
+        URL.revokeObjectURL(this.pdfSrc)
+        this.pdfSrc = ''
+      }
+    },
+    isMobile() {
+      return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
     },
     getImgUrl(val) {
       if (!val) return ''
@@ -487,6 +540,67 @@ export default {
   border-top: 1px solid #EBEEF5;
 }
 
+.pdf-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.pdf-container {
+  width: 100%;
+  max-width: 960px;
+  height: 90vh;
+  background: #fff;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+}
+
+.pdf-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid #DCDFE6;
+  flex-shrink: 0;
+}
+
+.pdf-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.pdf-close {
+  background: none;
+  border: none;
+  font-size: 20px;
+  color: #909399;
+  cursor: pointer;
+  padding: 4px;
+  line-height: 1;
+}
+
+.pdf-close:hover {
+  color: #F56C6C;
+}
+
+.pdf-frame {
+  flex: 1;
+  width: 100%;
+  border: none;
+}
+
 /* 响应式 */
 @media (max-width: 600px) {
   .banner {
@@ -504,6 +618,14 @@ export default {
   }
   .field-value {
     padding: 8px 10px;
+  }
+  .pdf-overlay {
+    padding: 0;
+  }
+  .pdf-container {
+    height: 100vh;
+    border-radius: 0;
+    max-width: 100%;
   }
 }
 </style>

@@ -187,6 +187,7 @@
         <module>ruoyi-quartz</module>
         <module>ruoyi-generator</module>
         <module>ruoyi-common</module>
+        <module>ruoyi-ai</module>
     </modules>
     <packaging>pom</packaging>
 
